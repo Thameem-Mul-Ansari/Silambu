@@ -4,7 +4,7 @@
 
 Tamil Nadu Police Hackathon 2026 · **PS2** — Agentic AI for Cyber Patrolling & Digital Intelligence
 
-[What makes it different](#what-makes-silambu-different) · [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [Architecture](#architecture) · [PS2 coverage](#ps2-coverage) · [Prototype folder](https://drive.google.com/drive/folders/1aSzH8gxXWsI0fUrIl4cMBR9zR7-W2TBz)
+[What makes it different](#what-makes-silambu-different) · [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [Architecture](#architecture) · [PS2 coverage](#ps2-coverage) · [Demo video](demo_video/SILAMBU_demo.mp4) · [Abstract](docs/SILAMBU_PS2_IEEE_Abstract.pdf) · [Prototype folder](https://drive.google.com/drive/folders/1aSzH8gxXWsI0fUrIl4cMBR9zR7-W2TBz)
 
 Two people report different electricity bill websites. Both sites ask them to pay the same UPI ID. An officer reading the complaints separately might miss the connection. SILAMBU puts the two sites on the same street.
 
@@ -90,7 +90,7 @@ To repeat the walkthrough, sign in as **Administrator** and choose **Settings** 
 
 SILAMBU reads daily exports from the National Cyber Crime Reporting Portal (NCRP). It extracts identifiers from Tamil, English and Tanglish complaints, compares them with earlier cases and presents the evidence behind each recommendation. Two sites can share a server without sharing an operator. Officers can compare payment details, page captures and public certificate records before deciding whether the sites belong together.
 
-![SILAMBU architecture: complaints and public records feed three local AI models, then Scam X-ray, Trap detector and Scam DNA, then Count, Hunt and Break, and finally officer review](docs/architecture.png)
+![SILAMBU architecture: complaints and public records feed three local AI models, then Scam X-ray, Trap detector and Scam DNA, then Count, Hunt and Break, then the knowledge graph, Ask SILAMBU and the regional radar, and finally officer review](docs/architecture.png)
 
 Complaint data and AI models stay on the police workstation. Only website, DNS and certificate lookups go outside.
 
