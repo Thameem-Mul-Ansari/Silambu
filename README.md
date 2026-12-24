@@ -4,7 +4,7 @@
 
 Tamil Nadu Police Hackathon 2026 · **PS2** — Agentic AI for Cyber Patrolling & Digital Intelligence
 
-[What makes it different](#what-makes-silambu-different) · [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [Architecture](#architecture) · [PS2 coverage](#ps2-coverage) · [Demo video](https://drive.google.com/file/d/1G3hve6Gs_EO_5ADbOj-yYUYxm9NevlVF/view) · [Abstract](docs/SILAMBU_PS2_IEEE_Abstract.pdf) · [Prototype folder](https://drive.google.com/drive/folders/1aSzH8gxXWsI0fUrIl4cMBR9zR7-W2TBz)
+[What makes it different](#what-makes-silambu-different) · [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [Architecture](#architecture) · [PS2 coverage](#ps2-coverage) · [Demo video](https://drive.google.com/file/d/1G3hve6Gs_EO_5ADbOj-yYUYxm9NevlVF/view) · [Prototype folder](https://drive.google.com/drive/folders/1aSzH8gxXWsI0fUrIl4cMBR9zR7-W2TBz)
 
 Two people report different electricity bill websites. Both sites ask them to pay the same UPI ID. An officer reading the complaints separately might miss the connection. SILAMBU puts the two sites on the same street.
 

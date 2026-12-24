@@ -24,3 +24,6 @@ backend/storage/
 *.aac
 *.ogg
 *.flac
+
+# The abstract is submitted separately
+docs/*Abstract*
