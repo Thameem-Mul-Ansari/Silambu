@@ -4,7 +4,7 @@
 
 Tamil Nadu Police Hackathon 2026 · **PS2** — Agentic AI for Cyber Patrolling & Digital Intelligence
 
-[Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [Architecture](#architecture) · [PS2 coverage](#ps2-coverage) · [Prototype folder](https://drive.google.com/drive/folders/1aSzH8gxXWsI0fUrIl4cMBR9zR7-W2TBz)
+[What makes it different](#what-makes-silambu-different) · [Quick start](#quick-start) · [Five-minute demo](#five-minute-demo) · [Architecture](#architecture) · [PS2 coverage](#ps2-coverage) · [Prototype folder](https://drive.google.com/drive/folders/1aSzH8gxXWsI0fUrIl4cMBR9zR7-W2TBz)
 
 Two people report different electricity bill websites. Both sites ask them to pay the same UPI ID. An officer reading the complaints separately might miss the connection. SILAMBU puts the two sites on the same street.
 
@@ -19,13 +19,30 @@ The sample case follows a fictional electricity provider called Kaveri Power Boa
 | Step | Officer's question | What the sample shows |
 | --- | --- | --- |
 | **Count** | How many sites might be missing? | The Chao1 estimator uses the number of sites reported once or twice to estimate **14 sites in total**. Five dotted plots appear on the map. |
-| **Hunt** | What evidence links another site to this case? | The demo presents **5 additional sites** for review. Each proposed link needs at least two matching clues and an officer's confirmation. |
+| **Hunt** | What evidence links another site to this case? | SILAMBU searches public certificate records for similar names. The demo presents **5 additional sites** for review. Each proposed link needs at least two matching clues and an officer's confirmation. |
 | **Break** | Which action would affect the reported sites while sparing legitimate ones? | A shared server also hosts legitimate sites. The simulation shows that **2 UPI IDs** cover the payment routes of all 14 sample sites. |
 
 ![Break view comparing a simulated payment restriction with the impact on connected websites](docs/break.png)
 
 > [!IMPORTANT]
 > These numbers come from synthetic data. An estimate cannot identify a website, and a shared payment ID alone cannot establish fraud. **Break** simulates the effect of an intervention. SILAMBU cannot freeze payments, block websites or send notices.
+
+## What makes SILAMBU different
+
+| Feature | What it does | Where to see it |
+| --- | --- | --- |
+| **Count, Hunt, Break** | Estimates how many sites nobody has reported, looks for them, then finds the fewest points to act on. Harm to genuine sites counts as a cost. | **Networks** → any network |
+| **Scam X-ray** | Sets the suspected page beside the genuine page it copies. Drag the slider to compare them. | **Websites** → a site → **Page** |
+| **Trap detector** | Finds hidden text written to mislead AI tools and treats it as a warning sign. | **Page** → **Hidden text** |
+| **Scam DNA** | Turns the page structure into a fingerprint. Sites that reuse one design match, even with new names, prices and colours. | **Page**, and the clues shown in **Hunt** |
+| **Phone and computer view** | Opens each site both ways. It flags a site that shows the scam only to phones. | **Page** and **Evidence** |
+| **Tamil and Tanglish** | Reads complaints the way victims write them, and repairs links such as `site dot com` and `hxxps://`. | **Complaints** |
+| **A fair hearing for every site** | Five signs of a genuine site can lower the score. An officer can reject any single reason. | **Websites** → **Reasons** |
+| **"Not sure" is an answer** | Unclear cases go to an officer and are not forced into a category. | **Websites** → filter by decision |
+| **Accuracy, with the mistakes** | Shows missed scams, false alarms and wrong links. It also hides some complaints and tests whether Count can estimate the real total. | **Accuracy** |
+| **The patrol map** | Turns payment IDs into streets, websites into buildings and the day's work into a route. | **Today** |
+
+SILAMBU also exports the website list as Excel or CSV, builds an evidence ZIP for each site, and keeps a tamper-evident history of every action.
 
 ## Quick start
 
@@ -66,13 +83,21 @@ To repeat the walkthrough, sign in as **Administrator** and choose **Settings** 
 
 SILAMBU reads daily exports from the National Cyber Crime Reporting Portal (NCRP). It extracts identifiers from Tamil, English and Tanglish complaints, compares them with earlier cases and presents the evidence behind each recommendation. Two sites can share a server without sharing an operator. Officers can compare payment details, page captures and public certificate records before deciding whether the sites belong together.
 
+![SILAMBU architecture: complaints and public records feed three local AI models, then Scam X-ray, Trap detector and Scam DNA, then Count, Hunt and Break, and finally officer review](docs/architecture.png)
+
+Complaint data and AI models stay on the police workstation. Only website, DNS and certificate lookups go outside.
+
+<details>
+<summary><strong>How a case moves from complaint to notice</strong></summary>
+
 ```mermaid
 flowchart TD
     A["NCRP complaints · XLSX or CSV"] --> B["Extract identifiers"]
     B --> C["Match earlier complaints"]
     B --> D["Review website evidence"]
+    D --> X["Look inside: Scam X-ray, Trap detector, Scam DNA"]
     C --> E["Link cases and explain risk scores"]
-    D --> E
+    X --> E
     E --> F["Count, Hunt and Break"]
     F --> G{"Officer review"}
     G -->|Confirm| H["Draft notice"]
@@ -80,6 +105,8 @@ flowchart TD
     G -->|Reject| J["Record the decision"]
     H --> K["Separate supervisor review"]
 ```
+
+</details>
 
 | Component | Technology | Responsibility |
 | --- | --- | --- |
