@@ -54,7 +54,7 @@ def listing(q: str = "", level: str = "", verification: str = "", type: str = ""
 
 @router.get("/categories/names")
 def names(_: User = Depends(need("case.read")), db: Session = Depends(get_db)):
-    return pipeline.options(db)
+    return list(pipeline.options(db))
 
 
 @router.get("/sites/export.{kind}")

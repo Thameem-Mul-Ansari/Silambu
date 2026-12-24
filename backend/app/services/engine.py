@@ -207,14 +207,15 @@ def suggest_action(s: Site) -> str:
     return "Verify" if s.ai_unsure else {"Critical": "Block", "High": "Notice", "Medium": "Verify", "Low": "Monitor"}[s.risk_level]
 
 
-def ask_ai(site: Site, options: list[str]) -> None:
+def ask_ai(site: Site, options: dict[str, str]) -> None:
     """Runs the local models once per site version and stores the answers."""
     if site.trusted or not (ai.ready("chat") or ai.ready("decision")):
         return
     facts = dict(domain=site.domain, copies=site.lookalike.get("brand", ""), genuine_site=site.lookalike.get("domain", ""), domain_created=site.intel.get("created", ""),
                  page_title=site.page.get("title", ""), page_text=site.page.get("text", "")[:3000], form_asks_for=site.page.get("asks", []), payment_modes=site.page.get("modes", []),
                  complaints=[c.narrative[:500] for c in site.complaints[:3]])
-    site.ai_answers = dict(flags=ai.ask_red_flags(facts) if site.page.get("text") else {}, type=ai.classify(facts, options) or {})
+    with ai.about(site.domain, f"/sites/{site.id}"):
+        site.ai_answers = dict(flags=ai.ask_red_flags(facts) if site.page.get("text") else {}, type=ai.classify(facts, options) or {})
 
 
 def score_all(db: Session, only: set[int] | None = None) -> None:

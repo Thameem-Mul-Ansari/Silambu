@@ -4,6 +4,7 @@ import { createContext, lazy, Suspense, useContext, useEffect, useRef } from "re
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { api, useGet, type Me, type Overview, type Role } from "./api";
 import { Mark } from "./art";
+import { Ask } from "./Ask";
 import Login from "./pages/Login";
 import { Loading } from "./ui";
 
@@ -13,6 +14,9 @@ const Sites = lazy(() => import("./pages/Sites"));
 const SitePage = lazy(() => import("./pages/Site"));
 const Networks = lazy(() => import("./pages/Networks"));
 const NetworkPage = lazy(() => import("./pages/Network"));
+const Graph = lazy(() => import("./pages/Graph"));
+const Radar = lazy(() => import("./pages/Radar"));
+const Activity = lazy(() => import("./pages/Activity"));
 const Notices = lazy(() => import("./pages/Notices"));
 const Watch = lazy(() => import("./pages/Watch"));
 const Scoreboard = lazy(() => import("./pages/Scoreboard"));
@@ -24,8 +28,8 @@ export const useCan = () => { const me = useMe(); return (p: string) => me.permi
 export const ROLE: Record<Role, string> = { officer: "Patrolling officer", supervisor: "Supervisor", admin: "Administrator", viewer: "Auditor" };
 
 const LINKS: { to: string; label: string; count?: (t: Overview["tasks"]) => number }[] = [
-  { to: "/", label: "Today" }, { to: "/complaints", label: "Complaints" }, { to: "/sites", label: "Websites", count: (t) => t.verify }, { to: "/networks", label: "Networks", count: (t) => t.proposed },
-  { to: "/notices", label: "Notices", count: (t) => t.approve + t.returned }, { to: "/watch", label: "Monitoring", count: (t) => t.alerts }, { to: "/scoreboard", label: "Accuracy" }, { to: "/settings", label: "Settings" },
+  { to: "/", label: "Today" }, { to: "/complaints", label: "Complaints" }, { to: "/sites", label: "Websites", count: (t) => t.verify }, { to: "/networks", label: "Networks", count: (t) => t.proposed }, { to: "/graph", label: "Graph" }, { to: "/radar", label: "Radar" },
+  { to: "/notices", label: "Notices", count: (t) => t.approve + t.returned }, { to: "/watch", label: "Monitoring", count: (t) => t.alerts }, { to: "/ai", label: "AI activity" }, { to: "/scoreboard", label: "Accuracy" }, { to: "/settings", label: "Settings" },
 ];
 
 function Top() {
@@ -53,10 +57,12 @@ function Shell() {
           <Routes>
             <Route path="/" element={<Home />} /><Route path="/complaints" element={<Complaints />} /><Route path="/sites" element={<Sites />} /><Route path="/sites/:id" element={<SitePage />} />
             <Route path="/networks" element={<Networks />} /><Route path="/networks/:id" element={<NetworkPage />} /><Route path="/notices" element={<Notices />} /><Route path="/watch" element={<Watch />} />
+            <Route path="/graph" element={<Graph />} /><Route path="/radar" element={<Radar />} /><Route path="/ai" element={<Activity />} />
             <Route path="/scoreboard" element={<Scoreboard />} /><Route path="/settings" element={<Settings />} /><Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </main>
+      <Ask />
     </>
   );
 }

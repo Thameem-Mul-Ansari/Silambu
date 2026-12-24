@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Check, FileSpreadsheet } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, day, many, rupees, useDo, useGet, type Batch, type Complaint } from "../api";
 import { useCan } from "../App";
 import { LEVEL } from "../art";
@@ -60,7 +60,8 @@ function Detail({ id, open }: { id: number; open: (id: number) => void }) {
 }
 
 export default function Complaints() {
-  const can = useCan(), [q, setQ] = useState(""), [find, setFind] = useState(""), [language, setLanguage] = useState(""), [page, setPage] = useState(1), [open, setOpen] = useState<number | null>(null);
+  const can = useCan(), [params] = useSearchParams(), wanted = params.get("q") ?? "", [q, setQ] = useState(wanted), [find, setFind] = useState(wanted), [language, setLanguage] = useState(""), [page, setPage] = useState(1), [open, setOpen] = useState<number | null>(null);
+  useEffect(() => setQ(wanted), [wanted]);
   useEffect(() => { const t = setTimeout(() => { setFind(q); setPage(1); }, 250); return () => clearTimeout(t); }, [q]);
   const list = useGet<{ total: number; items: Complaint[]; languages: Record<string, number> }>(`complaints?q=${encodeURIComponent(find)}&language=${language}&page=${page}`), d = list.data, all = d ? Object.values(d.languages).reduce((a, b) => a + b, 0) : 0;
   return (

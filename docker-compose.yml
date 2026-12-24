@@ -26,7 +26,7 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       DATA_MODE: ${DATA_MODE:-mock}
       DEMO: ${DEMO:-true}
-      CHAT_MODEL: ${CHAT_MODEL:-gemma4:12b}
+      CHAT_MODEL: ${CHAT_MODEL:-gemma4:e4b}
       DECISION_MODEL: ${DECISION_MODEL:-clef-flash}
       EMBED_MODEL: ${EMBED_MODEL:-bge-m3}
       AI_ENABLED: ${AI_ENABLED:-true}

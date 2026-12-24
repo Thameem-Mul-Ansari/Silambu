@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     cookie_secure: bool = False  # set true when served over HTTPS
 
     ollama_url: str = "http://localhost:11434"
-    chat_model: str = "gemma4:12b"
+    chat_model: str = "gemma4:e4b"
     decision_model: str = "clef-flash"
     embed_model: str = "bge-m3"
     ai_enabled: bool = True

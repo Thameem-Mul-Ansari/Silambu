@@ -92,3 +92,29 @@ export const shortRupees = (n: number) => (n >= 1e7 ? `₹${(n / 1e7).toFixed(1)
 export const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Not known");
 export const time = (d?: string | null) => (d ? new Date(d).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "Not known");
 export const many = (n: number, one: string, more = `${one}s`) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : more}`;
+
+export type GNode = { id: string; kind: string; value: string; links: number; ref?: number; risk?: number; level?: Level; genuine?: boolean; type?: string; reports?: number; lost?: number; network_name?: string; district?: string; day?: string };
+export type Graph = { nodes: GNode[]; edges: [string, string][]; kinds: Record<string, string> };
+export type Why = { strength: "" | "Strong" | "Weak" | "Direct" | "Indirect" | "None"; facts: string[]; path: string[]; names: string[]; text: string; engine: string };
+export type Region = { district: string; day: string; kind: string; network_id: number | null; network: string; complaints: number; lost: number };
+export type AiRun = { id: number; at: string; task: string; model: string; subject: string; link: string; read: string; answer: Record<string, any>; ok: boolean; ms: number };
+export type Activity = {
+  runs: AiRun[]; totals: Record<string, { runs: number; failed: number; seconds: number }>; effect: Record<"clues" | "ai_clues" | "sites" | "ai_sites" | "ai_flags" | "unsure", number>;
+  waiting: number; job: { running: boolean; done: number; total: number; error: string };
+};
+export type Reply = { type: "step" | "answer" | "error"; text: string; facts?: string[]; engine?: string; links?: { label: string; to: string }[] };
+
+/** Asks SILAMBU a question and reports each step as soon as the server sends it. */
+export async function ask(question: string, history: { who: string; text: string }[], onReply: (r: Reply) => void) {
+  const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, history }) }).catch(() => null);
+  if (!r?.ok || !r.body) throw new ApiError(r?.status ?? 0, r?.status === 401 ? "Your session has ended. Please sign in again." : "SILAMBU did not answer. Try again.");
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    const lines = (rest + (value ?? "")).split("\n");
+    rest = done ? "" : lines.pop()!;
+    for (const l of lines) if (l.trim()) onReply(JSON.parse(l));
+    if (done) return;
+  }
+}

@@ -302,3 +302,18 @@ class AuditLog(Base):
     detail: Mapped[str] = mapped_column(Text, default="")
     prev_hash: Mapped[str] = mapped_column(String(64))
     hash: Mapped[str] = mapped_column(String(64))
+
+
+class AiRun(Base):
+    """One question to a local model and its answer, so that officers can see what the AI did."""
+    __tablename__ = "ai_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    task: Mapped[str] = mapped_column(String(20), index=True)  # clues type second flags similar chat explain
+    model: Mapped[str] = mapped_column(String(80))
+    subject: Mapped[str] = mapped_column(String(300), default="")
+    link: Mapped[str] = mapped_column(String(300), default="")
+    read: Mapped[str] = mapped_column(Text, default="")
+    answer: Mapped[dict] = mapped_column(JSONB, default=dict)
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    ms: Mapped[int] = mapped_column(Integer, default=0)

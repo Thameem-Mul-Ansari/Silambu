@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from . import db
 from .config import get_settings
-from .routers import admin, auth, complaints, networks, notices, sites, work
+from .routers import admin, assistant, auth, complaints, networks, notices, sites, work
 from .services import monitor, seed
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -26,7 +26,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="SILAMBU", version="1.0.0", lifespan=lifespan, docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
-for r in (auth, work, complaints, sites, networks, notices, admin):
+for r in (auth, work, complaints, sites, networks, notices, assistant, admin):
     app.include_router(r.router)
 
 

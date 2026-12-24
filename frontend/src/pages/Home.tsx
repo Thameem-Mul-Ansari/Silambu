@@ -98,7 +98,7 @@ export default function Home() {
         <h2 className="big">Figures behind this brief</h2>
         <div className="grid2">
           <Panel title="Reported loss by day" note={`${n.evidence} pictures saved as evidence. ${n.confirmed} of ${n.scams} websites confirmed by officers.`}>{d.days.length ? <LossChart days={d.days} /> : <p className="mute">No complaints yet.</p>}</Panel>
-          <Panel title="Complaints by district"><HBars rows={d.districts} /></Panel>
+          <Panel title="Complaints by district" tools={<Link to="/radar">See the radar</Link>}><HBars rows={d.districts} /></Panel>
           <Panel title="Likely scam websites by type"><HBars rows={d.kinds} /></Panel>
           <Panel title="Loss by network"><ul className="hbars">{d.networks.map((x) => <li key={x.id} className="cash"><Link to={`/networks/${x.id}`}>{x.name}</Link><Bar value={(100 * x.lost) / Math.max(...d.networks.map((y) => y.lost), 1)} /><b className="num right">{shortRupees(x.lost)}</b></li>)}</ul></Panel>
         </div>

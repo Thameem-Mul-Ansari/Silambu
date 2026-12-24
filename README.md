@@ -40,6 +40,10 @@ The sample case follows a fictional electricity provider called Kaveri Power Boa
 | **A fair hearing for every site** | Five signs of a genuine site can lower the score. An officer can reject any single reason. | **Websites** → **Reasons** |
 | **"Not sure" is an answer** | Unclear cases go to an officer and are not forced into a category. | **Websites** → filter by decision |
 | **Accuracy, with the mistakes** | Shows missed scams, false alarms and wrong links. It also hides some complaints and tests whether Count can estimate the real total. | **Accuracy** |
+| **Knowledge graph** | Draws complaints, websites, payment IDs, phones and servers as one graph. Choose any two items to see why they are connected, in simple English or Tamil. | **Graph** |
+| **Ask SILAMBU** | Answers questions about the cases. The local model chooses which records to look up, then answers from those facts only. | **Ask SILAMBU**, on every page |
+| **Regional radar** | Shows which districts report the most, which are rising, and how that changes over time. | **Radar** |
+| **AI activity** | Lists every step of the local models: what they read, what they answered and how long it took. | **AI activity** |
 | **The patrol map** | Turns payment IDs into streets, websites into buildings and the day's work into a route. | **Today** |
 
 SILAMBU also exports the website list as Excel or CSV, builds an evidence ZIP for each site, and keeps a tamper-evident history of every action.
@@ -76,6 +80,9 @@ To stop the application, run `docker compose down` from the repository root.
 5. **Import a new batch.** Select **Complaints** → **Use today's sample**. Follow the five steps and check how the new reports change the estimates. You can also upload [the sample workbook](sample_data/ncrp_today.xlsx).
 6. **Review a notice.** Confirm a site and draft a notice. Switch to the **Supervisor** account to review it. The person who drafted the notice cannot approve it.
 7. **Check changes and mistakes.** Select **Monitoring** → **Check all now** to see a payment ID and a server change. Open **Accuracy** to inspect missed cases alongside correct results.
+
+8. **See the connections.** Open **Graph**, choose two websites and read why they are linked. Select **Ask a follow-up** to continue with the assistant.
+9. **See the AI at work.** With Ollama running, open **AI activity** and check the waiting websites. Each answer appears in the list.
 
 To repeat the walkthrough, sign in as **Administrator** and choose **Settings** → **System** → **Reset sample data**.
 
@@ -123,13 +130,13 @@ Each model has a separate job. Install only the models you want to evaluate. The
 
 | Model | Purpose | Install command |
 | --- | --- | --- |
-| Gemma 4 12B | Extract identifiers and explain findings | `ollama pull gemma4:12b` |
+| Gemma 4 E4B | Extract identifiers and explain findings | `ollama pull gemma4:e4b` |
 | Clef-Flash 9B | Evaluate individual red flags against evidence | `ollama pull clef-flash` |
 | BGE-M3 | Retrieve complaints with similar wording or meaning | `ollama pull bge-m3` |
 
 With [Ollama](https://ollama.com/) 0.35.1 or later running, open **Settings** → **System** → **Check again**. New imports use the available models. For existing cases, select **Run the AI check again**.
 
-On smaller machines, set `CHAT_MODEL=gemma4:e4b` or `CHAT_MODEL=gemma4:e2b` and pull the matching model. If pgvector is unavailable, SILAMBU compares complaints in Python.
+On smaller machines, set `CHAT_MODEL=gemma4:e2b`. On larger machines, set `CHAT_MODEL=gemma4:12b`. Pull the matching model first. If pgvector is unavailable, SILAMBU compares complaints in Python.
 
 ## PS2 coverage
 
@@ -162,6 +169,8 @@ On smaller machines, set `CHAT_MODEL=gemma4:e4b` or `CHAT_MODEL=gemma4:e2b` and 
 - **Officer control.** Recommendations remain open to correction. A notice requires a confirmed site and approval from a different person. The application does not contact third parties or issue notices.
 - **Evidence handling.** Page text is treated as evidence. Hidden instructions aimed at AI systems are flagged for review. Screenshot hashes and a hash-linked history support integrity checks.
 - **Access controls.** The application uses role-based permissions, Argon2 password hashing, HTTP-only session cookies and throttling of repeated failed sign-ins.
+- **Assistant limits.** The assistant only reads records. It never receives victim names or phone numbers from their own fields, but it can read complaint text. An answer that contains a website, payment ID or phone number missing from the facts is replaced by the facts. Wording can still be wrong, so check the listed facts.
+- **Radar limits.** The map is a simplified outline. Counts are not adjusted for population.
 - **Estimation limits.** Duplicate complaints, publicity and differences in reporting behaviour can change the estimate. A dotted plot represents uncertainty about the size of a cluster.
 - **Evaluation limits.** The Accuracy page measures performance on invented cases. Performance on real complaints, including language-specific error rates, remains unverified.
 
@@ -232,6 +241,8 @@ python -m pytest
 | [pipeline.py](backend/app/services/pipeline.py) | Complaint processing and orchestration |
 | [rules.py](backend/app/services/rules.py) | Risk criteria and scoring |
 | [network.py](backend/app/services/network.py) | Network construction and analysis |
+| [knowledge.py](backend/app/services/knowledge.py) | Knowledge graph and explanations |
+| [assistant.py](backend/app/services/assistant.py) | Look-ups and answers of Ask SILAMBU |
 | [security.py](backend/app/security.py) | Roles and permissions |
 | [city.ts](frontend/src/city.ts) | Mapping network data to streets and buildings |
 | `CityMap.tsx` | Interactive map rendering |

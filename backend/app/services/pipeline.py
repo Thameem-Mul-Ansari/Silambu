@@ -40,7 +40,12 @@ def read_complaint(db: Session, c: Complaint) -> list[str]:
         _add_clue(db, c, clue, "pattern", seen)
     for clue in extract.from_fields(c.suspect):
         _add_clue(db, c, clue, "field", seen)
-    for clue in extract.keep_real(ai.find_clues(c.narrative), c.narrative):
+    with ai.about(f"Complaint {c.ack_no}", f"/complaints?q={c.ack_no}"):
+        proposed = ai.find_clues(c.narrative)
+    known = {v.lower() for _, v in seen}
+    for clue in extract.keep_real(proposed, c.narrative):
+        if clue["value"].lower() in known:  # the model often calls a UPI ID an email address
+            continue
         _add_clue(db, c, clue, "ai", seen)
     return [v for k, v in seen if k == "website"]
 
@@ -56,8 +61,10 @@ def get_or_add_site(db: Session, domain: str, source: str = "complaint") -> tupl
     return s, True
 
 
-def options(db: Session) -> list[str]:
-    return list(db.scalars(select(Category.website_type).where(Category.enabled).order_by(Category.id)))
+def options(db: Session) -> dict[str, str]:
+    """Each website type with its fraud type and a few typical words."""
+    rows = db.scalars(select(Category).where(Category.enabled).order_by(Category.id))
+    return {c.website_type: "; ".join(x for x in (c.fraud_type, ", ".join(k.strip() for k in c.keywords.splitlines()[:8] if k.strip())) if x) for c in rows}
 
 
 def process(batch_id: int, rows: list[dict], use_ai: bool = True) -> None:
@@ -79,7 +86,8 @@ def process(batch_id: int, rows: list[dict], use_ai: bool = True) -> None:
 
             _progress(db, b, "match", 0, 1)
             refresh_vectors(db)
-            vectors, name = ai.embed([c.narrative for c in fresh])
+            with ai.about(b.filename, "/complaints"):
+                vectors, name = ai.embed([c.narrative for c in fresh])
             for c, v in zip(fresh, vectors):
                 c.embedding, c.embed_engine = v, name
             new_sites, touched = [], set()

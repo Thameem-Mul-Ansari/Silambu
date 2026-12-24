@@ -20,7 +20,7 @@ def ollama(app, monkeypatch):
         body = json.loads(request.content) if request.content else {}
         calls.append((request.url.path, body))
         if request.url.path == "/api/tags":
-            return httpx.Response(200, json=dict(models=[dict(name="gemma4:12b"), dict(name="clef-flash:latest"), dict(name="bge-m3:latest")]))
+            return httpx.Response(200, json=dict(models=[dict(name="gemma4:e4b"), dict(name="clef-flash:latest"), dict(name="bge-m3:latest")]))
         if request.url.path == "/api/embed":
             return httpx.Response(200, json=dict(embeddings=[[1.0] + [0.0] * 1023 for _ in body["input"]]))
         if request.url.path == "/api/chat":
