@@ -1,0 +1,3 @@
+# Only needed when DATA_MODE=live, or to re-create the sample screenshots.
+# After installing, run: playwright install chromium
+playwright==1.66.1
