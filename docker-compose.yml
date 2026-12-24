@@ -1,0 +1,49 @@
+# docker compose up --build            starts the database and SILAMBU at http://localhost:8000
+# docker compose up -d db              starts only the database, for local development
+# docker compose --profile ai up       also starts Ollama in Docker
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: silambu
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-silambu}
+      POSTGRES_DB: silambu
+    ports: ["127.0.0.1:${DB_PORT:-5432}:5432"]
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U silambu -d silambu"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql+psycopg://silambu:${DB_PASSWORD:-silambu}@db:5432/silambu
+      STORAGE_DIR: /data
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      DATA_MODE: ${DATA_MODE:-mock}
+      DEMO: ${DEMO:-true}
+      CHAT_MODEL: ${CHAT_MODEL:-gemma4:12b}
+      DECISION_MODEL: ${DECISION_MODEL:-clef-flash}
+      EMBED_MODEL: ${EMBED_MODEL:-bge-m3}
+      AI_ENABLED: ${AI_ENABLED:-true}
+      MONITOR_MINUTES: ${MONITOR_MINUTES:-0}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:${APP_PORT:-8000}:8000"]
+    volumes: ["evidence:/data"]
+    restart: unless-stopped
+
+  ollama:
+    profiles: ["ai"]
+    image: ollama/ollama:latest
+    ports: ["127.0.0.1:11434:11434"]
+    volumes: ["models:/root/.ollama"]
+
+volumes:
+  db:
+  evidence:
+  models:
